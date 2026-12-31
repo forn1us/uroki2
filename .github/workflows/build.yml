@@ -9,7 +9,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: unzip -o uroki.zip && gradle assembleDebug
+      - run: unzip -o uroki.zip
+      - name: Fix variable name
+        run: |
+          F=app/src/main/java/ru/uroki/MainActivity.java
+          sed -i 's/^ \{12\}android.content.SharedPreferences sp = /            android.content.SharedPreferences store = /; s/= sp\.edit();/= store.edit();/; s/: sp\.getAll()/: store.getAll()/' $F
+          grep -n "store" $F
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: uroki-apk, path: app/build/outputs/apk/debug/app-debug.apk }
-        
